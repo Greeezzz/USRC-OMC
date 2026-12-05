@@ -69,6 +69,7 @@ export const GameRoomPage: React.FC = () => {
 
   // Spin landing state
   const [spinLandedAt, setSpinLandedAt] = useState<number | null>(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
 
   const channelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null);
   const roomStateRef = useRef<RoomState | null>(roomState);
@@ -106,12 +107,14 @@ export const GameRoomPage: React.FC = () => {
       .on('broadcast', { event: 'SYNC_STATE' }, ({ payload }) => {
         if (isHost) return;
         const incoming = payload as RoomState;
+        setClockOffsetMs(incoming.updatedAt - Date.now());
         setRoomState(incoming);
         setCachedRoomState(roomCode, incoming);
       })
       .on('broadcast', { event: 'SPIN_PLAYER_START' }, ({ payload }) => {
         if (isHost) return;
         const incoming = payload as RoomState;
+        setClockOffsetMs(incoming.updatedAt - Date.now());
         setSpinLandedAt(null);
         setRoomState(incoming);
         setCachedRoomState(roomCode, incoming);
@@ -119,6 +122,7 @@ export const GameRoomPage: React.FC = () => {
       .on('broadcast', { event: 'SPIN_TOPIC_START' }, ({ payload }) => {
         if (isHost) return;
         const incoming = payload as RoomState;
+        setClockOffsetMs(incoming.updatedAt - Date.now());
         setSpinLandedAt(null);
         setRoomState(incoming);
         setCachedRoomState(roomCode, incoming);
@@ -869,6 +873,7 @@ export const GameRoomPage: React.FC = () => {
                   timerDurationMs={roomState.timerDurationMs}
                   timerEndAt={roomState.timerEndAt}
                   timerRemainingMs={roomState.timerRemainingMs}
+                  clockOffsetMs={clockOffsetMs}
                   isHost={isHost}
                   onStart={handleStartTimer}
                   onPause={handlePauseTimer}

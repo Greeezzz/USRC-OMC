@@ -10,6 +10,7 @@ interface ChallengeTimerProps {
   timerDurationMs: number;
   timerEndAt: number | null;
   timerRemainingMs: number;
+  clockOffsetMs?: number;
   isHost: boolean;
   onStart: () => void;
   onPause: () => void;
@@ -27,6 +28,7 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
   timerDurationMs,
   timerEndAt,
   timerRemainingMs,
+  clockOffsetMs = 0,
   isHost,
   onStart,
   onPause,
@@ -37,7 +39,7 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
 }) => {
   const [displayMs, setDisplayMs] = useState<number>(() => {
     if (timerStatus === 'RUNNING' && timerEndAt) {
-      return Math.max(0, timerEndAt - Date.now());
+      return Math.max(0, timerEndAt - clockOffsetMs - Date.now());
     }
     if (timerStatus === 'FINISHED') return 0;
     return timerRemainingMs;
@@ -56,7 +58,7 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
 
     const update = () => {
       if (!timerEndAt) return;
-      const remaining = Math.max(0, timerEndAt - Date.now());
+      const remaining = Math.max(0, timerEndAt - clockOffsetMs - Date.now());
       setDisplayMs(remaining);
 
       const sec = Math.ceil(remaining / 1000);
@@ -75,7 +77,7 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
     update();
     const interval = window.setInterval(update, 100);
     return () => window.clearInterval(interval);
-  }, [timerStatus, timerEndAt, timerRemainingMs, onTimerFinish]);
+  }, [timerStatus, timerEndAt, timerRemainingMs, clockOffsetMs, onTimerFinish]);
 
   const totalSeconds = Math.ceil(displayMs / 1000);
   const mins = Math.floor(totalSeconds / 60);
