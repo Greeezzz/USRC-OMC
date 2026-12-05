@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, ArrowRight } from 'lucide-react';
 import { sound } from '../utils/sound';
+import { getScoreCategory } from '../utils/scoring';
 
 interface ChallengeTimerProps {
   playerName: string;
@@ -13,7 +14,7 @@ interface ChallengeTimerProps {
   clockOffsetMs?: number;
   isHost: boolean;
   currentScore?: number | null;
-  onSelectScore?: (score: number) => void;
+  onSelectScore?: (score: number | null) => void;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -154,40 +155,58 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
           />
         </div>
 
-        {/* Host Scoring (5 Poin x 20 = 100) */}
-        {isHost && onSelectScore && (
-          <div className="mt-6 border-2 border-[#181818] bg-white p-4 text-left shadow-[3px_3px_0px_#181818]">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[#181818]">
-                PENILAIAN HOST (MAKS 100)
-              </span>
-              <span className="font-mono-tech text-xs font-extrabold text-[#7A1B29]">
-                {currentScore ? `${currentScore} POIN` : 'BELUM DINILAI'}
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {[1, 2, 3, 4, 5].map((point) => {
-                const value = point * 20;
-                const selected = currentScore === value;
-                return (
-                  <button
-                    key={point}
-                    type="button"
-                    onClick={() => onSelectScore(value)}
-                    className={`border-2 border-[#181818] py-2 font-mono-tech text-xs font-bold uppercase transition-transform duration-100 cursor-pointer ${
-                      selected
-                        ? 'bg-[#7A1B29] text-white shadow-[2px_2px_0px_#181818]'
-                        : 'bg-[#F6F4EF] text-[#181818] hover:bg-[#FDEFA8]'
-                    }`}
+        {/* Host Scoring (Input Angka 10-100 + 5 Kategori) */}
+        {isHost && onSelectScore && (() => {
+          const category = getScoreCategory(currentScore);
+          return (
+            <div className="mt-6 border-2 border-[#181818] bg-white p-4 text-left shadow-[3px_3px_0px_#181818]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <label
+                  htmlFor="host-score-input"
+                  className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[#181818]"
+                >
+                  INPUT NILAI HOST (10–100)
+                </label>
+                {category && (
+                  <span
+                    className={`border border-[#181818] px-2 py-0.5 font-mono-tech text-[11px] font-bold uppercase ${category.badgeBg} ${category.badgeText}`}
                   >
-                    <div>{point}★</div>
-                    <div className="text-[10px] opacity-80">{value}</div>
-                  </button>
-                );
-              })}
+                    {category.label}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  id="host-score-input"
+                  type="number"
+                  min={10}
+                  max={100}
+                  value={currentScore ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      onSelectScore(null);
+                      return;
+                    }
+                    const parsed = Math.max(0, Math.min(100, Number(raw)));
+                    if (!Number.isNaN(parsed)) {
+                      onSelectScore(parsed);
+                    }
+                  }}
+                  placeholder="Masukkan nilai (10-100)"
+                  className="w-full sm:w-44 border-2 border-[#181818] bg-[#F6F4EF] px-3 py-2 font-mono-tech text-base font-bold text-[#181818] focus:bg-white focus:outline-none"
+                />
+                <div className="font-body text-xs font-semibold text-[#6B655C]">
+                  {category ? (
+                    <span className="text-[#181818]">{category.description}</span>
+                  ) : (
+                    <span>10–20 • 21–40 • 41–60 • 61–80 • 81–100</span>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Host Timer Controls */}
         {isHost && (

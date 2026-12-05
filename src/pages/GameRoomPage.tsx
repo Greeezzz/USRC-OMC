@@ -37,6 +37,7 @@ import {
   setHostState,
 } from '../utils/storage';
 import { sound } from '../utils/sound';
+import { getScoreCategory } from '../utils/scoring';
 import { SpinWheel } from '../components/SpinWheel';
 import { ChallengeTimer } from '../components/ChallengeTimer';
 import { HostUtilityDrawer } from '../components/HostUtilityDrawer';
@@ -480,7 +481,7 @@ export const GameRoomPage: React.FC = () => {
     });
   }, [isHost, commitHostState]);
 
-  const handleSelectScore = (score: number) => {
+  const handleSelectScore = (score: number | null) => {
     if (!isHost || !roomState) return;
     commitHostState({
       ...roomState,
@@ -913,34 +914,49 @@ export const GameRoomPage: React.FC = () => {
                       <h3 className="font-mono-tech text-xs font-bold uppercase tracking-widest text-[#181818]">
                         PAPAN NILAI AKHIR
                       </h3>
-                      {roomState.history.map((item) => (
-                        <div
-                          key={`${item.round}-${item.completedAt}`}
-                          className="flex items-center justify-between gap-4 border-2 border-[#181818] bg-[#F6F4EF] p-3.5 shadow-[3px_3px_0px_#181818]"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="border border-[#181818] bg-white px-1.5 py-0.5 font-mono-tech text-[10px] font-bold">
-                                R{String(item.round).padStart(2, '0')}
-                              </span>
-                              <span className="font-display text-base font-black uppercase text-[#7A1B29] truncate">
-                                {item.playerName}
-                              </span>
+                      {roomState.history.map((item) => {
+                        const category = getScoreCategory(item.score);
+                        return (
+                          <div
+                            key={`${item.round}-${item.completedAt}`}
+                            className="flex items-center justify-between gap-4 border-2 border-[#181818] bg-[#F6F4EF] p-3.5 shadow-[3px_3px_0px_#181818]"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="border border-[#181818] bg-white px-1.5 py-0.5 font-mono-tech text-[10px] font-bold">
+                                  R{String(item.round).padStart(2, '0')}
+                                </span>
+                                <span className="font-display text-base font-black uppercase text-[#7A1B29] truncate">
+                                  {item.playerName}
+                                </span>
+                                {category && (
+                                  <span
+                                    className={`border border-[#181818] px-1.5 py-0.5 font-mono-tech text-[10px] font-bold uppercase ${category.badgeBg} ${category.badgeText}`}
+                                  >
+                                    {category.label}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-1 font-body text-xs font-semibold text-[#181818]/80 line-clamp-2">
+                                &ldquo;{item.topicText}&rdquo;
+                              </p>
+                              {category && (
+                                <p className="mt-1 font-body text-[11px] font-medium text-[#6B655C]">
+                                  {category.description}
+                                </p>
+                              )}
                             </div>
-                            <p className="mt-1 font-body text-xs font-semibold text-[#181818]/80 line-clamp-2">
-                              &ldquo;{item.topicText}&rdquo;
-                            </p>
+                            <div className="shrink-0 border-2 border-[#181818] bg-[#FDEFA8] px-3 py-2 text-center min-w-[72px]">
+                              <div className="font-mono-tech text-xl font-extrabold text-[#181818] leading-none">
+                                {item.score !== undefined ? item.score : '-'}
+                              </div>
+                              <div className="font-mono-tech text-[9px] font-bold uppercase text-[#6B655C] mt-0.5">
+                                NILAI
+                              </div>
+                            </div>
                           </div>
-                          <div className="shrink-0 border-2 border-[#181818] bg-[#FDEFA8] px-3 py-2 text-center min-w-[72px]">
-                            <div className="font-mono-tech text-xl font-extrabold text-[#181818] leading-none">
-                              {item.score !== undefined ? item.score : '-'}
-                            </div>
-                            <div className="font-mono-tech text-[9px] font-bold uppercase text-[#6B655C] mt-0.5">
-                              POIN
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                   {isHost && (
