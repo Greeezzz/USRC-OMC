@@ -480,6 +480,14 @@ export const GameRoomPage: React.FC = () => {
     });
   }, [isHost, commitHostState]);
 
+  const handleSelectScore = (score: number) => {
+    if (!isHost || !roomState) return;
+    commitHostState({
+      ...roomState,
+      currentScore: score,
+    });
+  };
+
   const handleCompleteRound = () => {
     if (!isHost || !roomState || !currentPlayer || !currentTopic) return;
     const updatedPlayers = roomState.players.map((p) =>
@@ -503,6 +511,7 @@ export const GameRoomPage: React.FC = () => {
       topics: updatedTopics,
       currentPlayerId: null,
       currentTopicId: null,
+      currentScore: null,
       activeSpin: null,
       timerStatus: 'IDLE',
       timerEndAt: null,
@@ -515,6 +524,7 @@ export const GameRoomPage: React.FC = () => {
           playerName: currentPlayer.name,
           topicId: currentTopic.id,
           topicText: currentTopic.text,
+          score: roomState.currentScore ?? undefined,
           completedAt: Date.now(),
         },
       ],
@@ -875,6 +885,8 @@ export const GameRoomPage: React.FC = () => {
                   timerRemainingMs={roomState.timerRemainingMs}
                   clockOffsetMs={clockOffsetMs}
                   isHost={isHost}
+                  currentScore={roomState.currentScore}
+                  onSelectScore={handleSelectScore}
                   onStart={handleStartTimer}
                   onPause={handlePauseTimer}
                   onResume={handleResumeTimer}
@@ -893,8 +905,44 @@ export const GameRoomPage: React.FC = () => {
                     SEMUA RONDE <span className="text-[#7A1B29]">SELESAI!</span>
                   </h2>
                   <p className="mt-2 font-body text-base font-medium text-[#6B655C]">
-                    Semua peserta atau topik telah habis. Terima kasih sudah bermain!
+                    Semua peserta atau topik telah habis. Berikut hasil nilai masing-masing presenter!
                   </p>
+
+                  {roomState.history.length > 0 && (
+                    <div className="mt-6 text-left space-y-3">
+                      <h3 className="font-mono-tech text-xs font-bold uppercase tracking-widest text-[#181818]">
+                        PAPAN NILAI AKHIR
+                      </h3>
+                      {roomState.history.map((item) => (
+                        <div
+                          key={`${item.round}-${item.completedAt}`}
+                          className="flex items-center justify-between gap-4 border-2 border-[#181818] bg-[#F6F4EF] p-3.5 shadow-[3px_3px_0px_#181818]"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="border border-[#181818] bg-white px-1.5 py-0.5 font-mono-tech text-[10px] font-bold">
+                                R{String(item.round).padStart(2, '0')}
+                              </span>
+                              <span className="font-display text-base font-black uppercase text-[#7A1B29] truncate">
+                                {item.playerName}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-body text-xs font-semibold text-[#181818]/80 line-clamp-2">
+                              &ldquo;{item.topicText}&rdquo;
+                            </p>
+                          </div>
+                          <div className="shrink-0 border-2 border-[#181818] bg-[#FDEFA8] px-3 py-2 text-center min-w-[72px]">
+                            <div className="font-mono-tech text-xl font-extrabold text-[#181818] leading-none">
+                              {item.score !== undefined ? item.score : '-'}
+                            </div>
+                            <div className="font-mono-tech text-[9px] font-bold uppercase text-[#6B655C] mt-0.5">
+                              POIN
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {isHost && (
                     <button
                       onClick={handleResetPool}

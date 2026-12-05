@@ -12,6 +12,8 @@ interface ChallengeTimerProps {
   timerRemainingMs: number;
   clockOffsetMs?: number;
   isHost: boolean;
+  currentScore?: number | null;
+  onSelectScore?: (score: number) => void;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -30,6 +32,8 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
   timerRemainingMs,
   clockOffsetMs = 0,
   isHost,
+  currentScore,
+  onSelectScore,
   onStart,
   onPause,
   onResume,
@@ -149,6 +153,41 @@ export const ChallengeTimer: React.FC<ChallengeTimerProps> = ({
             style={{ width: `${progressPct}%` }}
           />
         </div>
+
+        {/* Host Scoring (5 Poin x 20 = 100) */}
+        {isHost && onSelectScore && (
+          <div className="mt-6 border-2 border-[#181818] bg-white p-4 text-left shadow-[3px_3px_0px_#181818]">
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[#181818]">
+                PENILAIAN HOST (MAKS 100)
+              </span>
+              <span className="font-mono-tech text-xs font-extrabold text-[#7A1B29]">
+                {currentScore ? `${currentScore} POIN` : 'BELUM DINILAI'}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {[1, 2, 3, 4, 5].map((point) => {
+                const value = point * 20;
+                const selected = currentScore === value;
+                return (
+                  <button
+                    key={point}
+                    type="button"
+                    onClick={() => onSelectScore(value)}
+                    className={`border-2 border-[#181818] py-2 font-mono-tech text-xs font-bold uppercase transition-transform duration-100 cursor-pointer ${
+                      selected
+                        ? 'bg-[#7A1B29] text-white shadow-[2px_2px_0px_#181818]'
+                        : 'bg-[#F6F4EF] text-[#181818] hover:bg-[#FDEFA8]'
+                    }`}
+                  >
+                    <div>{point}★</div>
+                    <div className="text-[10px] opacity-80">{value}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Host Timer Controls */}
         {isHost && (

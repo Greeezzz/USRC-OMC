@@ -38,6 +38,7 @@ export interface RoundHistory {
   playerName: string;
   topicId: string;
   topicText: string;
+  score?: number;
   completedAt: number;
 }
 
@@ -49,6 +50,7 @@ export interface RoomState {
   topics: Topic[];
   currentPlayerId: string | null;
   currentTopicId: string | null;
+  currentScore?: number | null;
   activeSpin: SpinState | null;
   timerStatus: 'IDLE' | 'RUNNING' | 'PAUSED' | 'FINISHED';
   timerDurationMs: number; // default 60000
